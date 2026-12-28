@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "renkit"
+version = "1.0.0"
+description = "Safe, preview-first batch file renamer with regex, numbering, conflict detection and undo."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "cquan4602-wq" }]
+keywords = ["rename", "batch-rename", "bulk-rename", "cli", "regex", "files", "windows", "macos", "linux"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Filesystems",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/cquan4602-wq/renkit"
+Issues = "https://github.com/cquan4602-wq/renkit/issues"
+
+[project.scripts]
+renkit = "renkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
