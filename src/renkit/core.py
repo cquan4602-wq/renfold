@@ -127,8 +127,19 @@ def normalize_exts(value: str | None) -> set[str]:
 # ---------------------------------------------------------------------------
 
 def _same_path(a: str, b: str) -> bool:
-    """True when *a* and *b* name the same location (ignoring case on Windows)."""
-    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+    """True when *a* and *b* name the same location.
+
+    Handles Windows (case-insensitive, via normcase) and case-insensitive
+    macOS/APFS volumes (where normcase is a no-op but both names resolve to
+    the same inode). This is what allows case-only renames like
+    ``Photo.TXT -> photo.TXT``.
+    """
+    if os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b)):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
 
 
 def validate_new_name(name: str) -> str | None:
