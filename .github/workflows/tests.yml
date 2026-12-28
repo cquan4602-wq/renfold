@@ -40,5 +40,5 @@ jobs:
       - name: Install and smoke-test the CLI
         run: |
           python -m pip install --no-deps .
-          renkit --version
-          renkit --help
+          renfold --version
+          renfold --help

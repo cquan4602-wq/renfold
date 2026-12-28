@@ -1,9 +1,9 @@
-"""Core logic for renkit: plan, apply and undo batch renames.
+"""Core logic for renfold: plan, apply and undo batch renames.
 
 Only regular files are renamed. Renaming is never forced: a target that
 already exists is skipped and reported. Every applied batch is recorded in
-``.renkit-undo.json`` inside the working folder so it can be undone with
-``renkit --undo``.
+``.renfold-undo.json`` inside the working folder so it can be undone with
+``renfold --undo``.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 __all__ = [
     "UNDO_FILE",
-    "RenkitError",
+    "RenfoldError",
     "Change",
     "Skip",
     "Plan",
@@ -30,10 +30,10 @@ __all__ = [
     "undo_last",
 ]
 
-UNDO_FILE = ".renkit-undo.json"
+UNDO_FILE = ".renfold-undo.json"
 
 _NUMBER_RE = re.compile(r"\{n(?::([^{}]*))?\}")
-_LITERAL_N_RE = "\x00renkit-literal-n\x00"
+_LITERAL_N_RE = "\x00renfold-literal-n\x00"
 
 _WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
@@ -43,7 +43,7 @@ _WINDOWS_RESERVED = {
 _WINDOWS_BAD_CHARS = set('<>:"|?*')
 
 
-class RenkitError(Exception):
+class RenfoldError(Exception):
     """A user-facing error (bad pattern, bad path, corrupt undo log, ...)."""
 
 
@@ -88,7 +88,7 @@ def compile_pattern(pattern: str, *, fixed: bool = False, ignore_case: bool = Fa
     try:
         return re.compile(pattern, flags)
     except re.error as exc:
-        raise RenkitError(f"invalid pattern: {exc}") from exc
+        raise RenfoldError(f"invalid pattern: {exc}") from exc
 
 
 def expand_number(template: str, n: int) -> str:
@@ -105,7 +105,7 @@ def expand_number(template: str, n: int) -> str:
         try:
             return format(n, spec)
         except (ValueError, TypeError) as exc:
-            raise RenkitError(f"invalid number format '{{n:{spec}}}': {exc}") from exc
+            raise RenfoldError(f"invalid number format '{{n:{spec}}}': {exc}") from exc
 
     return _NUMBER_RE.sub(repl, text).replace(_LITERAL_N_RE, "{n}")
 
@@ -199,7 +199,7 @@ def _iter_files(root: str, *, recursive: bool) -> list[str]:
                     except OSError:
                         continue
         except OSError as exc:
-            raise RenkitError(f"cannot read directory {root}: {exc}") from exc
+            raise RenfoldError(f"cannot read directory {root}: {exc}") from exc
     else:
         for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
             kept = []
@@ -246,9 +246,9 @@ def build_plan(
     """Work out what would be renamed. Nothing is touched on disk."""
     root = os.path.abspath(root)
     if not os.path.isdir(root):
-        raise RenkitError(f"not a directory: {root}")
+        raise RenfoldError(f"not a directory: {root}")
     if lower and upper:
-        raise RenkitError("--lower and --upper cannot be combined")
+        raise RenfoldError("--lower and --upper cannot be combined")
 
     regex = compile_pattern(pattern, fixed=fixed, ignore_case=ignore_case)
     exts = exts or set()
@@ -270,7 +270,7 @@ def build_plan(
         try:
             new_name = regex.sub(effective_replacement, name)
         except (re.error, IndexError) as exc:
-            raise RenkitError(f"invalid replacement: {exc}") from exc
+            raise RenfoldError(f"invalid replacement: {exc}") from exc
 
         if new_name == name:
             continue
@@ -319,9 +319,9 @@ def _load_log(path: str) -> dict:
         with open(path, "r", encoding="utf-8") as fh:
             data = json.load(fh)
     except (OSError, ValueError) as exc:
-        raise RenkitError(f"cannot read undo log {path}: {exc}") from exc
+        raise RenfoldError(f"cannot read undo log {path}: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("batches"), list):
-        raise RenkitError(f"undo log {path} has an unexpected format")
+        raise RenfoldError(f"undo log {path} has an unexpected format")
     return data
 
 
@@ -382,16 +382,16 @@ def undo_last(root: str) -> UndoResult:
     root = os.path.abspath(root)
     path = undo_log_path(root)
     if not os.path.exists(path):
-        raise RenkitError(f"no undo history found in {root}")
+        raise RenfoldError(f"no undo history found in {root}")
     data = _load_log(path)
     batches = data["batches"]
     if not batches:
-        raise RenkitError(f"nothing to undo in {root}")
+        raise RenfoldError(f"nothing to undo in {root}")
 
     batch = batches[-1]
     entries = batch.get("changes") if isinstance(batch, dict) else None
     if not isinstance(entries, list):
-        raise RenkitError(f"undo log {path} has an unexpected format")
+        raise RenfoldError(f"undo log {path} has an unexpected format")
 
     result = UndoResult(root=root)
     unresolved: list[dict] = []
@@ -429,6 +429,6 @@ def undo_last(root: str) -> UndoResult:
     try:
         _save_log(path, data)
     except OSError as exc:
-        raise RenkitError(f"could not update undo log {path}: {exc}") from exc
+        raise RenfoldError(f"could not update undo log {path}: {exc}") from exc
     result.remaining_batches = len(batches)
     return result

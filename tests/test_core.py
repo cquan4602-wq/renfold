@@ -1,4 +1,4 @@
-"""Unit tests for renkit.core."""
+"""Unit tests for renfold.core."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from renkit.core import (  # noqa: E402
+from renfold.core import (  # noqa: E402
     UNDO_FILE,
-    RenkitError,
+    RenfoldError,
     apply_plan,
     build_plan,
     compile_pattern,
@@ -41,7 +41,7 @@ class PatternTests(unittest.TestCase):
         self.assertEqual(rx.sub("photo", "IMG_1.jpg"), "photo_1.jpg")
 
     def test_invalid_pattern(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             compile_pattern("(")
 
     def test_expand_number(self):
@@ -52,7 +52,7 @@ class PatternTests(unittest.TestCase):
         self.assertEqual(expand_number("plain", 3), "plain")
 
     def test_expand_number_invalid_spec(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             expand_number("{n:zz}", 1)
 
     def test_normalize_exts(self):
@@ -233,15 +233,15 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(plan.skipped, [])
 
     def test_bad_replacement_reference(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             build_plan(str(self.root), r"IMG_(\d+)", r"\9", exts={".jpg"})
 
     def test_missing_root(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             build_plan(str(self.root / "nope"), "a", "b")
 
     def test_root_file_instead_of_directory(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             build_plan(str(self.root / "note.txt"), "a", "b")
 
     def test_undo_log_is_never_a_candidate(self):
@@ -327,16 +327,16 @@ class ApplyUndoTests(unittest.TestCase):
         result = undo_last(str(self.root))
         self.assertEqual(result.remaining_batches, 0)
         self.assertEqual(self._names(), ["IMG_001.JPG", "IMG_002.jpg", "note.txt"])
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             undo_last(str(self.root))
 
     def test_undo_without_history(self):
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             undo_last(str(self.root))
 
     def test_corrupt_log_is_reported(self):
         (self.root / UNDO_FILE).write_text("not json", encoding="utf-8")
-        with self.assertRaises(RenkitError):
+        with self.assertRaises(RenfoldError):
             undo_last(str(self.root))
 
     def test_apply_stops_on_error_but_keeps_successes(self):

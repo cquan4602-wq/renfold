@@ -1,4 +1,4 @@
-"""Command-line interface for renkit."""
+"""Command-line interface for renfold."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 from . import __version__
 from .core import (
     Plan,
-    RenkitError,
+    RenfoldError,
     UndoResult,
     apply_plan,
     build_plan,
@@ -22,16 +22,16 @@ __all__ = ["main", "build_parser"]
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="renkit",
+        prog="renfold",
         description="Safe, preview-first batch file renamer. Shows what would "
         "change; only touches files when you pass --apply. Every applied "
         "batch can be undone.",
         epilog="examples:\n"
-        "  renkit 'IMG_(\\d+)' 'photo-\\1' -p ./pics              preview\n"
-        "  renkit 'IMG_(\\d+)' 'photo-\\1' -p ./pics --apply      do it\n"
-        "  renkit ' ' '_' --ext jpg,png --lower --apply     spaces -> _, lowercase\n"
-        "  renkit '^' 'trip-{n:03d}-' --number -r --apply   number recursively\n"
-        "  renkit --undo -p ./pics                         undo the last batch\n",
+        "  renfold 'IMG_(\\d+)' 'photo-\\1' -p ./pics              preview\n"
+        "  renfold 'IMG_(\\d+)' 'photo-\\1' -p ./pics --apply      do it\n"
+        "  renfold ' ' '_' --ext jpg,png --lower --apply     spaces -> _, lowercase\n"
+        "  renfold '^' 'trip-{n:03d}-' --number -r --apply   number recursively\n"
+        "  renfold --undo -p ./pics                         undo the last batch\n",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("pattern", nargs="?", help="regular expression (literal text with -F)")
@@ -83,7 +83,7 @@ def _print_plan(plan: Plan, *, applied: bool, done_count: int = 0) -> None:
     if applied:
         print(f"Renamed {done_count} of {len(plan.changes)} planned file(s) in {root}")
         if done_count:
-            print(f"Undo with: renkit --undo -p \"{root}\"")
+            print(f"Undo with: renfold --undo -p \"{root}\"")
     else:
         verb = "would be renamed" if len(plan.changes) != 1 else "would be renamed"
         print(f"Dry run — nothing was changed. {len(plan.changes)} file(s) {verb}; "
@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
 
     root = os.path.abspath(args.path)
     if not os.path.isdir(root):
-        print(f"renkit: not a directory: {args.path}", file=sys.stderr)
+        print(f"renfold: not a directory: {args.path}", file=sys.stderr)
         return 2
 
     try:
@@ -154,10 +154,10 @@ def main(argv: list[str] | None = None) -> int:
         done, errors = apply_plan(plan)
         _print_plan(plan, applied=True, done_count=len(done))
         for change, message in errors:
-            print(f"renkit: could not rename {change.source}: {message}", file=sys.stderr)
+            print(f"renfold: could not rename {change.source}: {message}", file=sys.stderr)
         return 1 if errors else 0
-    except RenkitError as exc:
-        print(f"renkit: {exc}", file=sys.stderr)
+    except RenfoldError as exc:
+        print(f"renfold: {exc}", file=sys.stderr)
         return 1
 
 

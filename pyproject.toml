@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "renkit"
+name = "renfold"
 version = "1.0.0"
 description = "Safe, preview-first batch file renamer with regex, numbering, conflict detection and undo."
 readme = "README.md"
@@ -22,11 +22,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/cquan4602-wq/renkit"
-Issues = "https://github.com/cquan4602-wq/renkit/issues"
+Homepage = "https://github.com/cquan4602-wq/renfold"
+Issues = "https://github.com/cquan4602-wq/renfold/issues"
 
 [project.scripts]
-renkit = "renkit.cli:main"
+renfold = "renfold.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -11,5 +11,5 @@ venv/
 htmlcov/
 .idea/
 .vscode/
-.renkit-undo.json
-.renkit-undo.json.tmp
+.renfold-undo.json
+.renfold-undo.json.tmp

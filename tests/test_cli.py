@@ -1,4 +1,4 @@
-"""End-to-end tests for the renkit CLI."""
+"""End-to-end tests for the renfold CLI."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from renkit import __version__  # noqa: E402
-from renkit.cli import main  # noqa: E402
-from renkit.core import UNDO_FILE  # noqa: E402
+from renfold import __version__  # noqa: E402
+from renfold.cli import main  # noqa: E402
+from renfold.core import UNDO_FILE  # noqa: E402
 
 from tests.helpers import make_temp_dir, remove_temp_dir, touch  # noqa: E402
 
@@ -55,7 +55,7 @@ class CliTests(unittest.TestCase):
         code, out, err = run_cli(r"IMG_(\d+)", r"trip-\1", "-p", self.root, "--apply")
         self.assertEqual(code, 0, err)
         self.assertIn("Renamed 2 of 2", out)
-        self.assertIn("Undo with: renkit --undo", out)
+        self.assertIn("Undo with: renfold --undo", out)
         self.assertEqual(self._names(), ["note.txt", "trip-001.JPG", "trip-002.jpg"])
         self.assertTrue((self.root / UNDO_FILE).exists())
 

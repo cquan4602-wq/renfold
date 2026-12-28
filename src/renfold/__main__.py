@@ -1,4 +1,4 @@
-"""Allow ``python -m renkit``."""
+"""Allow ``python -m renfold``."""
 
 import sys
 
